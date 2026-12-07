@@ -1,11 +1,11 @@
-# Three.js MRT Selective Bloom Demo
+# Three.js MRT Selective Bloom + Custom TSL Effect
 
-Minimal Vite + Three.js (WebGPU) example showing **Multiple Render Targets** for selective bloom without re-rendering the scene.
+Vertical slice demo using Vite + Three.js WebGPU.
 
-## Features
-- One scene pass writes color + emissive + packed normals
-- Bloom applied only to the emissive attachment
-- Packed normals stored as RGB8 for lower bandwidth
+## What it demonstrates
+- Single scene pass with **MRT** (`output` + `emissive`)
+- Selective bloom applied only to the emissive attachment
+- Custom TSL effect (vignette + film grain) composed into the final output
 
 ## Run
 ```bash
@@ -13,4 +13,8 @@ npm install
 npm run dev
 ```
 
-Open the local URL shown by Vite. Requires a browser with WebGPU support (Chrome, Edge, etc.).
+Open the local URL. Requires a browser with WebGPU support (Chrome, Edge, etc.).
+
+## Structure
+- `src/main.js` — scene + RenderPipeline
+- `src/effects.js` — custom vignette + grain TSL effect
