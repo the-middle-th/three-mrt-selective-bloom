@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu'
-import { pass, mrt, output, emissive, normalView, directionToColor } from 'three/tsl'
+import { pass, mrt, output, emissive } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
+import { vignetteGrain } from './effects.js'
 
 const renderer = new THREE.WebGPURenderer({ antialias: false })
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -55,25 +56,23 @@ floor.rotation.x = -Math.PI / 2
 floor.position.y = -1.5
 scene.add(floor)
 
-// --- MRT Post-processing ---
+// --- MRT + Post-processing (Vertical Slice) ---
 const renderPipeline = new THREE.RenderPipeline(renderer)
 const scenePass = pass(scene, camera)
 
 scenePass.setMRT(mrt({
   output,
-  emissive,
-  normal: directionToColor(normalView)
+  emissive
 }))
-
-// Optional: lower precision on normal attachment
-const normalTex = scenePass.getTexture('normal')
-if (normalTex) normalTex.type = THREE.UnsignedByteType
 
 const colorTex = scenePass.getTextureNode('output')
 const emissiveTex = scenePass.getTextureNode('emissive')
 
-const bloomPass = bloom(emissiveTex, 1.4, 0.35, 0.0)
-renderPipeline.outputNode = colorTex.add(bloomPass)
+// Selective bloom (emissive only)
+const bloomed = colorTex.add(bloom(emissiveTex, 1.4, 0.35, 0.0))
+
+// Custom TSL effect
+renderPipeline.outputNode = vignetteGrain(bloomed, 0.45, 0.04)
 
 function onResize() {
   camera.aspect = innerWidth / innerHeight
@@ -88,4 +87,4 @@ renderer.setAnimationLoop((t) => {
   renderPipeline.render()
 })
 
-console.log('MRT selective bloom demo running — WebGPU path')
+console.log('Vertical slice running: MRT selective bloom + vignette/grain')
